@@ -1,0 +1,94 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: sample-app-blue
+  labels:
+    app: sample-app
+    version: blue
+    environment: production
+spec:
+  replicas: 3
+  selector:
+    matchLabels:
+      app: sample-app
+      version: blue
+  template:
+    metadata:
+      labels:
+        app: sample-app
+        version: blue
+    spec:
+      containers:
+      - name: sample-app
+        image: registry.example.com/sample-app:latest
+        ports:
+        - containerPort: 3000
+          name: http
+        env:
+        - name: NODE_ENV
+          value: "production"
+        - name: PORT
+          value: "3000"
+        # ISSUE: Hardcoded sensitive data
+        - name: DB_PASSWORD
+          value: "supersecret123"
+        # ISSUE: No resource limits
+        livenessProbe:
+          httpGet:
+            path: /health
+            port: 3000
+          initialDelaySeconds: 30
+          periodSeconds: 10
+        readinessProbe:
+          httpGet:
+            path: /health
+            port: 3000
+          initialDelaySeconds: 5
+          periodSeconds: 5
+        # ISSUE: Running as root (no securityContext)
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: sample-app-green
+  labels:
+    app: sample-app
+    version: green
+    environment: production
+spec:
+  replicas: 3
+  selector:
+    matchLabels:
+      app: sample-app
+      version: green
+  template:
+    metadata:
+      labels:
+        app: sample-app
+        version: green
+    spec:
+      containers:
+      - name: sample-app
+        image: registry.example.com/sample-app:latest
+        ports:
+        - containerPort: 3000
+          name: http
+        env:
+        - name: NODE_ENV
+          value: "production"
+        - name: PORT
+          value: "3000"
+        - name: DB_PASSWORD
+          value: "supersecret123"
+        livenessProbe:
+          httpGet:
+            path: /health
+            port: 3000
+          initialDelaySeconds: 30
+          periodSeconds: 10
+        readinessProbe:
+          httpGet:
+            path: /health
+            port: 3000
+          initialDelaySeconds: 5
+          periodSeconds: 5
